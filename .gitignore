@@ -1,0 +1,8 @@
+# específico da máquina (gerado pelo mt5-launcher)
+.env
+
+# fontes MQL5: repositório git próprio (MQL5 Algo Forge), montado em bind mount
+/MQL5/
+
+# configuração local do Claude Code
+.claude/settings.local.json

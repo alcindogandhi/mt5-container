@@ -1,0 +1,12 @@
+#!/bin/bash
+# Abre o terminal do MetaTrader 5 (modo portable: dados sob a pasta de instalação).
+set -e
+[ "$(id -u)" = 0 ] && exec gosu wine "$0" "$@"
+
+if [ ! -f "${MT5_DIR}/terminal64.exe" ]; then
+    echo "terminal64.exe não encontrado em: ${MT5_DIR}" >&2
+    echo "Rode primeiro:  mt5-setup" >&2
+    exit 1
+fi
+
+exec wine "${MT5_DIR}/terminal64.exe" /portable "$@"

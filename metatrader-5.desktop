@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Version=1.1
+Name=MetaTrader 5
+GenericName=Plataforma de Trading
+Comment=MetaTrader 5 via Wine em container Docker
+Icon=@REPO@/icon.png
+Exec=@REPO@/mt5-launcher mt5
+Terminal=false
+StartupNotify=false
+StartupWMClass=terminal64.exe
+Categories=Office;Finance;
+Keywords=trading;forex;mt5;metatrader;bolsa;
+Actions=MetaEditor;
+
+[Desktop Action MetaEditor]
+Name=MetaEditor (IDE)
+Exec=@REPO@/mt5-launcher metaeditor

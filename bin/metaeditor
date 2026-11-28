@@ -1,0 +1,13 @@
+#!/bin/bash
+# Abre a IDE MetaEditor. Aceita args do MetaEditor, ex.:
+#   metaeditor /compile:"MQL5\Experts\MeuEA.mq5" /log
+set -e
+[ "$(id -u)" = 0 ] && exec gosu wine "$0" "$@"
+
+if [ ! -f "${MT5_DIR}/metaeditor64.exe" ]; then
+    echo "metaeditor64.exe não encontrado em: ${MT5_DIR}" >&2
+    echo "Rode primeiro:  mt5-setup" >&2
+    exit 1
+fi
+
+exec wine "${MT5_DIR}/metaeditor64.exe" /portable "$@"

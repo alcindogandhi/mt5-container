@@ -1,0 +1,34 @@
+#!/bin/bash
+# Instala o MetaTrader 5 no WINEPREFIX.
+#   mt5-setup                    -> baixa o instalador padrão da MetaQuotes ($MT5_SETUP_URL)
+#   mt5-setup <url>              -> baixa de uma URL (instalador do seu broker)
+#   mt5-setup /caminho/arq.exe   -> usa um instalador já presente no container
+set -e
+[ "$(id -u)" = 0 ] && exec gosu wine "$0" "$@"
+
+SRC="${1:-$MT5_SETUP_URL}"
+
+case "$SRC" in
+    http://*|https://*)
+        DEST="/tmp/mt5setup.exe"
+        echo ">> Baixando instalador: $SRC"
+        wget -q --show-progress -O "$DEST" "$SRC"
+        ;;
+    *)
+        DEST="$SRC"
+        [ -f "$DEST" ] || { echo "Arquivo não encontrado: $DEST" >&2; exit 1; }
+        ;;
+esac
+
+echo ">> Executando o instalador — siga a GUI."
+echo "   (se aparecer o diálogo 'Wine Gecko', pode cancelar; o MT5 não precisa)"
+wine "$DEST"
+wineserver -w
+
+if [ -f "${MT5_DIR}/terminal64.exe" ]; then
+    echo ">> MT5 instalado em: ${MT5_DIR}"
+    echo "   Abra com:  mt5      |  IDE:  metaeditor"
+else
+    echo ">> Instalador terminou, mas terminal64.exe não está em ${MT5_DIR}."
+    echo "   Se o broker instalou em outra pasta, ajuste MT5_DIR no docker-compose.yml."
+fi

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Lançador do MT5/MetaEditor para o HOST (usado pelo atalho do GNOME).
+#   mt5-launcher            -> abre o terminal do MT5
+#   mt5-launcher metaeditor -> abre a IDE
+# Garante que o container 'mt5' esteja de pé antes de abrir a janela.
+set -e
+
+REPO="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+APP="${1:-mt5}"
+
+cd "$REPO"
+
+# hostname do host -> .env (o compose usa em `hostname:`). Sem isso o GNOME trata
+# a janela do MT5 como "remota" e não casa com o metatrader-5.desktop.
+printf 'HOST_HOSTNAME=%s\n' "$(hostname)" > .env
+
+if [ "$(docker inspect -f '{{.State.Running}}' mt5 2>/dev/null)" != "true" ]; then
+    docker start mt5 2>/dev/null || docker compose up -d
+fi
+
+exec docker exec -e DISPLAY="${DISPLAY:-:0}" mt5 "$APP"

@@ -1,0 +1,64 @@
+services:
+  mt5:
+    build:
+      context: .
+      args:
+        WINE_BRANCH: devel
+        WINE_VERSION: "10.2~bookworm-4"
+    image: mt5-wine:10.2
+    container_name: mt5
+
+    # Precisa bater com o hostname do host, senão a janela do MT5 vem com
+    # WM_CLIENT_MACHINE do container, o GNOME a trata como "remota" e não casa
+    # com o metatrader-5.desktop → ícone genérico na dash.
+    # HOST_HOSTNAME é lido do .env (o mt5-launcher regenera; ou rode
+    #   echo "HOST_HOSTNAME=$(hostname)" > .env
+    # ). O fallback 'mt5' só serve pra não quebrar se o .env faltar.
+    hostname: ${HOST_HOSTNAME:-mt5}
+
+    # --- Podman rootless (Fedora) ---
+    # Sem keep-id, o root do container = seu usuário no host e o 'wine' (uid 1000)
+    # do container vira um subuid (ex.: 525287) no host. Resultado: o 'wine' não
+    # consegue escrever em drive_c/ (criado pelo bind mount de MQL5), nem em ./MQL5,
+    # nem conectar no socket X (srwxr-xr-x do seu usuário) → wineboot falha e o
+    # container entra em loop de restart. keep-id faz uid 1000 do host = 'wine'.
+    userns_mode: keep-id
+    # keep-id muda o usuário padrão para o seu uid; o entrypoint precisa de root
+    # (chown + gosu wine).
+    user: root
+    # SELinux (enforcing no Fedora) bloqueia o acesso do container ao socket X,
+    # ao ~/.Xauthority e a ./MQL5. Desliga a confinação só deste container.
+    security_opt:
+      - label=disable
+
+    environment:
+      DISPLAY: "${DISPLAY:-:0}"
+      TZ: "${TZ:-America/Sao_Paulo}"
+      # Som dos alertas do MT5 (descomente + o mount de pulse abaixo):
+      # PULSE_SERVER: "unix:/run/user/1000/pulse/native"
+
+    volumes:
+      # --- X11 do host (desempenho nativo) ---
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ${XAUTHORITY:-${HOME}/.Xauthority}:/home/wine/.Xauthority:ro
+
+      # --- instalação + dados do MT5 (persistente) ---
+      - mt5-prefix:/home/wine/.wine
+
+      # --- seus fontes MQL5 no host (edite/versione com git na ./MQL5) ---
+      - ./MQL5:/home/wine/.wine/drive_c/Program Files/MetaTrader 5/MQL5
+
+      # --- áudio ---
+      # - /run/user/1000/pulse:/run/user/1000/pulse:ro
+
+    # MIT-SHM do X — dá mais ganho que trocar VNC por X:
+    ipc: host
+
+    # Aceleração 2D opcional (MT5 quase não usa GPU):
+    # devices:
+    #   - /dev/dri:/dev/dri
+
+    restart: unless-stopped
+
+volumes:
+  mt5-prefix:

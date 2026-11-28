@@ -1,0 +1,7 @@
+xhost +local:                          # uma vez por sessão do host
+docker compose up -d --build           # 1ª subida instala fontes no prefixo (~1-2 min)
+docker compose exec mt5 mt5-setup      # instala o MT5 (GUI do instalador via X do host)
+docker compose exec mt5 mt5            # terminal
+docker compose exec mt5 metaeditor     # IDE
+
+
