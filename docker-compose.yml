@@ -1,3 +1,7 @@
+# Nome fixo do projeto: sem ele o compose usa o nome da pasta, e renomear a
+# pasta mudaria o nome do volume (a instalação do MT5 "sumiria").
+name: mt5-container
+
 services:
   mt5:
     build:
@@ -63,3 +67,5 @@ services:
 
 volumes:
   mt5-prefix:
+    # nome fixo, independente do nome do projeto/pasta
+    name: mt5-prefix
