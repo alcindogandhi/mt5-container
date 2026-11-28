@@ -19,7 +19,11 @@ local), então o desempenho é praticamente nativo — sem camada VNC.
 
 ## Pré-requisitos no host
 
-- Docker + Docker Compose
+- **Podman** (rootless) + `podman-compose` — testado no Fedora. Os comandos
+  `docker compose ...` abaixo valem igual como `podman compose ...`.
+  O `docker-compose.yml` usa `userns_mode: keep-id` (uid 1000 do host = usuário
+  `wine` do container) e `label=disable` (SELinux), que são opções do Podman;
+  para usar com **Docker**, remova `userns_mode` e `user: root` do compose.
 - Servidor X (Xorg, ou Wayland com Xwayland — o padrão hoje)
 - Liberar acesso local ao X (uma vez por sessão):
 
@@ -90,8 +94,17 @@ A pasta `MQL5/` do MT5 é um **bind mount** de `./MQL5` (já configurado no
 editor que quiser no host; no MetaEditor é só recompilar (F7). O `.gitignore`
 já ignora `*.ex5` e logs de compilação.
 
-- **Setup novo (MT5 ainda não instalado):** `./MQL5` existe (vem no repo, só com
-  o `.gitignore`). O `mt5-setup` popula os arquivos padrão dentro dela.
+- **`./MQL5` não faz parte deste repositório** (está no `.gitignore`): ela é um
+  repositório git próprio, no MQL5 Algo Forge. Num clone novo, crie a pasta
+  **antes** de subir o container — o Podman não cria a origem de um bind mount
+  (falha com "no such file or directory"):
+  ```bash
+  git clone https://forge.mql5.io/<usuario>/mql5.git MQL5   # seus fontes
+  # ou, para começar do zero:
+  mkdir MQL5
+  ```
+- **Setup novo (MT5 ainda não instalado):** com `./MQL5` vazia, o `mt5-setup`
+  popula os arquivos padrão dentro dela.
 - **Já tinha MT5 instalado antes do mount:** copie o conteúdo pra fora primeiro —
   ```bash
   docker compose cp "mt5:/home/wine/.wine/drive_c/Program Files/MetaTrader 5/MQL5" ./MQL5

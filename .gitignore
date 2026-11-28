@@ -6,3 +6,7 @@
 
 # configuração local do Claude Code
 .claude/settings.local.json
+
+# script de instalação da MetaQuotes (referência local, não versionar)
+# fonte: https://download.terminal.free/cdn/web/metaquotes.software.corp/mt5/mt5linux.sh
+/mt5linux.sh
