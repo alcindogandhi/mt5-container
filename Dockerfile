@@ -1,22 +1,27 @@
-FROM debian:bookworm
+# Release do Debian (codinome): define a imagem base E o repositório do WineHQ
+ARG DEBIAN_RELEASE=trixie
+FROM debian:${DEBIAN_RELEASE}
+ARG DEBIAN_RELEASE
 
 # ---------------------------------------------------------------------------
-# Wine — troque a versão aqui se precisar (10.2 só existe em devel/staging)
+# Wine — branch (stable | staging | devel) e versão exata do pacote WineHQ.
+# A versão tem o sufixo da release, ex.: 11.0.0.0~trixie-1, 11.22~trixie-1.
+# Liste as disponíveis com o comando no README (seção Notas).
 # ---------------------------------------------------------------------------
-ARG WINE_BRANCH=devel
-ARG WINE_VERSION=10.2~bookworm-4
+ARG WINE_BRANCH=staging
+ARG WINE_VERSION=11.22~trixie-1
 ARG DEBIAN_FRONTEND=noninteractive
-ARG WINETRICKS_VERSION=20250102
+ARG WINETRICKS_VERSION=20260125
 
 # ---------------------------------------------------------------------------
-# 1. Repositório oficial WineHQ + i386 + Wine 10.2 (pinado e travado)
+# 1. Repositório oficial WineHQ + i386 + Wine (pinado e travado)
 # ---------------------------------------------------------------------------
 RUN dpkg --add-architecture i386 \
  && apt-get update \
  && apt-get install -y --no-install-recommends wget ca-certificates gnupg2 \
  && mkdir -pm755 /etc/apt/keyrings \
  && wget -O /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key \
- && wget -NP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/debian/dists/bookworm/winehq-bookworm.sources \
+ && wget -NP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/debian/dists/${DEBIAN_RELEASE}/winehq-${DEBIAN_RELEASE}.sources \
  && apt-get update \
  && apt-get install -y --install-recommends \
       winehq-${WINE_BRANCH}=${WINE_VERSION} \

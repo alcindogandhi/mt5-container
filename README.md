@@ -1,7 +1,7 @@
-# docker-wine — MetaTrader 5 (terminal + MetaEditor) sob Wine 10.2
+# docker-wine — MetaTrader 5 (terminal + MetaEditor) sob Wine 11.22 (Debian 13)
 
 Container para rodar o **MetaTrader 5** (terminal e IDE MetaEditor) via **Wine
-10.2**, sem instalar Wine no host. Renderiza no **servidor X11 do host** (uso
+11.22** (staging) num container **Debian 13 (trixie)**, sem instalar Wine no host. Renderiza no **servidor X11 do host** (uso
 local), então o desempenho é praticamente nativo — sem camada VNC.
 
 ## Arquitetura
@@ -14,8 +14,10 @@ local), então o desempenho é praticamente nativo — sem camada VNC.
 - Apps abertas via `docker compose exec` (ou **F4** no terminal abre o MetaEditor).
 - MT5 roda em modo **`/portable`**: config, logs e históricos ficam sob a pasta
   de instalação (volume `mt5-prefix`); a `MQL5/` é bind mount de `./MQL5` no host.
-- Wine `10.2~bookworm-4` do repositório oficial WineHQ (branch `devel`), pinado
-  e travado com `apt-mark hold`; arquitetura i386 habilitada.
+- Wine `11.22~trixie-1` do repositório oficial WineHQ (branch `staging`, a
+  mesma do script oficial da MetaQuotes), pinado e travado com `apt-mark hold`;
+  arquitetura i386 habilitada. Release do Debian, branch e versão do Wine são
+  build args (`DEBIAN_RELEASE`, `WINE_BRANCH`, `WINE_VERSION`).
 
 ## Pré-requisitos no host
 
@@ -137,4 +139,12 @@ rode `sudo chown -R 1000:1000 ./MQL5`.
   precisa de rede no container. O diálogo "instalar Wine Gecko" pode ser
   cancelado — o MT5 não depende dele.
 - **Trocar de versão do Wine**: veja as disponíveis com
-  `curl -s https://dl.winehq.org/wine-builds/debian/dists/bookworm/main/binary-amd64/Packages.gz | gunzip | grep -E '^(Package|Version):' | paste - - | grep winehq`.
+  `curl -s https://dl.winehq.org/wine-builds/debian/dists/trixie/main/binary-amd64/Packages.gz | gunzip | grep -E '^(Package|Version):' | paste - - | grep winehq`.
+- **"A debugger has been found running in your system"**: é a proteção
+  anti-debug do MT5 (o processo sai com código 222). Afeta o Wine 10.3 até o
+  11.5 e o **stable 11.0** ([bug 58043](https://bugs.winehq.org/show_bug.cgi?id=58043),
+  corrigido no 11.6). Com o build 6361 do MT5, até o Wine 10.2 dispara o erro
+  no terminal e no MetaEditor. Use staging/devel **≥ 11.6**.
+- **Compilar pela linha de comando**: o caminho em `/compile:` não pode ter
+  espaços — o Wine põe aspas em volta do argumento inteiro
+  (`"/compile:...MACD Sample.mq5"`) e o MetaEditor ignora a opção.

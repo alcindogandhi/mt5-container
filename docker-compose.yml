@@ -3,9 +3,10 @@ services:
     build:
       context: .
       args:
-        WINE_BRANCH: devel
-        WINE_VERSION: "10.2~bookworm-4"
-    image: mt5-wine:10.2
+        DEBIAN_RELEASE: trixie
+        WINE_BRANCH: staging
+        WINE_VERSION: "11.22~trixie-1"
+    image: mt5-wine:11.22
     container_name: mt5
 
     # Precisa bater com o hostname do host, senão a janela do MT5 vem com

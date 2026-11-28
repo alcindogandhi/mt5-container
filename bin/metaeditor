@@ -4,10 +4,10 @@
 set -e
 [ "$(id -u)" = 0 ] && exec gosu wine "$0" "$@"
 
-if [ ! -f "${MT5_DIR}/metaeditor64.exe" ]; then
-    echo "metaeditor64.exe não encontrado em: ${MT5_DIR}" >&2
+if [ ! -f "${MT5_DIR}/MetaEditor64.exe" ]; then
+    echo "MetaEditor64.exe não encontrado em: ${MT5_DIR}" >&2
     echo "Rode primeiro:  mt5-setup" >&2
     exit 1
 fi
 
-exec wine "${MT5_DIR}/metaeditor64.exe" /portable "$@"
+exec wine "${MT5_DIR}/MetaEditor64.exe" /portable "$@"
