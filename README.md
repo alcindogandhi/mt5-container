@@ -148,3 +148,9 @@ rode `sudo chown -R 1000:1000 ./MQL5`.
 - **Compilar pela linha de comando**: o caminho em `/compile:` não pode ter
   espaços — o Wine põe aspas em volta do argumento inteiro
   (`"/compile:...MACD Sample.mq5"`) e o MetaEditor ignora a opção.
+
+## Licença
+
+Os scripts e arquivos de configuração deste repositório estão sob a
+[licença MIT](LICENSE). O MetaTrader 5, o MetaEditor, o `mt5setup.exe` e o
+ícone `icon.png` são da MetaQuotes Ltd. e não estão cobertos por essa licença.
