@@ -1,4 +1,4 @@
-# docker-wine — MetaTrader 5 (terminal + MetaEditor) sob Wine 11.22 (Debian 13)
+# mt5-container — MetaTrader 5 (terminal + MetaEditor) sob Wine 11.22 (Debian 13)
 
 Container para rodar o **MetaTrader 5** (terminal e IDE MetaEditor) via **Wine
 11.22** (staging) num container **Debian 13 (trixie)**, sem instalar Wine no host. Renderiza no **servidor X11 do host** (uso
